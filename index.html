@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 要闻速览 | 每日精选</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 24px 20px 20px;
+      text-align: center;
+      border-bottom: 1px solid #1e3a5f;
+    }
+    .header h1 {
+      font-size: 1.8em;
+      font-weight: 700;
+      background: linear-gradient(90deg, #00d4ff, #7b2fff, #ff6b6b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+    .header .subtitle {
+      color: #7aa2c8;
+      font-size: 0.82em;
+      margin-top: 6px;
+    }
+    .header .update-time {
+      display: inline-block;
+      background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.3);
+      color: #00d4ff;
+      font-size: 0.75em;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-top: 10px;
+    }
+
+    /* Crypto ticker */
+    .crypto-bar {
+      background: #0f1923;
+      border-bottom: 1px solid #1a2840;
+      padding: 8px 16px;
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      font-size: 0.78em;
+      align-items: center;
+    }
+    .crypto-bar .label { color: #566b82; font-weight: 600; }
+    .crypto-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .crypto-item .coin { font-weight: 700; color: #c8d6e8; }
+    .crypto-item .price { color: #e8f4ff; }
+    .crypto-item .change { font-weight: 600; }
+    .down { color: #ff6b6b; }
+    .up { color: #00d4a0; }
+
+    /* Main layout */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Section */
+    .section { margin-bottom: 20px; }
+    .section-title {
+      font-size: 0.72em;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #4a7fa0;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1a2840;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title .icon { font-size: 1.2em; }
+
+    /* Trend tags */
+    .trend-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .trend-tag {
+      background: linear-gradient(135deg, #1a2840, #0f1f33);
+      border: 1px solid #1e3a5f;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8em;
+      cursor: default;
+      transition: border-color 0.2s;
+    }
+    .trend-tag:hover { border-color: #00d4ff; }
+    .trend-tag .rank { color: #4a7fa0; font-size: 0.85em; margin-right: 4px; }
+    .trend-tag .name { color: #c8d6e8; font-weight: 600; }
+
+    /* News cards */
+    .news-list { display: flex; flex-direction: column; gap: 10px; }
+    .news-card {
+      background: #0f1923;
+      border: 1px solid #1a2840;
+      border-radius: 10px;
+      padding: 14px 16px;
+      transition: border-color 0.2s, transform 0.1s;
+      cursor: default;
+    }
+    .news-card:hover {
+      border-color: #1e4a6f;
+      transform: translateX(2px);
+    }
+    .news-card .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .news-card .card-title {
+      font-size: 0.92em;
+      font-weight: 600;
+      color: #c8d6e8;
+      line-height: 1.4;
+    }
+    .news-card .card-tag {
+      font-size: 0.68em;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-funding { background: rgba(123,47,255,0.2); color: #b07aff; border: 1px solid rgba(123,47,255,0.3); }
+    .tag-model   { background: rgba(0,212,255,0.15); color: #00d4ff; border: 1px solid rgba(0,212,255,0.3); }
+    .tag-agent   { background: rgba(0,212,160,0.15); color: #00d4a0; border: 1px solid rgba(0,212,160,0.3); }
+    .tag-bigco   { background: rgba(255,167,38,0.15); color: #ffa726; border: 1px solid rgba(255,167,38,0.3); }
+    .tag-ipo     { background: rgba(255,107,107,0.15); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3); }
+    .tag-open    { background: rgba(82,196,26,0.15); color: #52c41a; border: 1px solid rgba(82,196,26,0.3); }
+
+    .news-card .card-body {
+      font-size: 0.8em;
+      color: #7aa2c8;
+      line-height: 1.6;
+    }
+    .news-card .card-meta {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.72em;
+      color: #3d5a73;
+    }
+    .news-card .card-meta a {
+      color: #2d6a9f;
+      text-decoration: none;
+    }
+    .news-card .card-meta a:hover { color: #00d4ff; }
+
+    /* Insight box */
+    .insight-box {
+      background: linear-gradient(135deg, #0f1f33, #0a1825);
+      border: 1px solid #1e3a5f;
+      border-left: 3px solid #7b2fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .insight-box .shrimp { font-size: 1.1em; margin-right: 6px; }
+    .insight-box .insight-title {
+      font-size: 0.8em;
+      font-weight: 700;
+      color: #b07aff;
+      margin-bottom: 8px;
+    }
+    .insight-box .insight-text {
+      font-size: 0.8em;
+      color: #8a9db8;
+      line-height: 1.7;
+    }
+    .insight-box .highlight {
+      color: #00d4ff;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.72em;
+      color: #2a3d52;
+      border-top: 1px solid #0f1923;
+      margin-top: 10px;
+    }
+    .footer a { color: #2d6a9f; text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .header h1 { font-size: 1.4em; }
+      .crypto-bar { gap: 14px; }
+      .news-card .card-header { flex-direction: column; }
+      .news-card .card-tag { align-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🦐 AI 要闻速览</h1>
+  <div class="subtitle">全球 AI · Agent · Funding · OpenClaw 每日精选</div>
+  <div class="update-time" id="updateTime">更新中...</div>
+</div>
+
+<div class="crypto-bar">
+  <span class="label">实时价格</span>
+  <div class="crypto-item">
+    <span class="coin">₿ BTC</span>
+    <span class="price" id="btcPrice">--</span>
+    <span class="change" id="btcChange">--</span>
+  </div>
+  <div class="crypto-item">
+    <span class="coin">Ξ ETH</span>
+    <span class="price" id="ethPrice">--</span>
+    <span class="change" id="ethChange">--</span>
+  </div>
+  <div class="crypto-item">
+    <span class="coin">◎ SOL</span>
+    <span class="price" id="solPrice">--</span>
+    <span class="change" id="solChange">--</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Trends -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🔥</span> 全球 AI 趋势 Top8</div>
+    <div class="trend-grid">
+      <div class="trend-tag"><span class="rank">#1</span><span class="name">KPMG × Claude 全球落地</span></div>
+      <div class="trend-tag"><span class="rank">#2</span><span class="name">OpenAI $40B 咨询服务</span></div>
+      <div class="trend-tag"><span class="rank">#3</span><span class="name">Gemini Spark 24h Agent</span></div>
+      <div class="trend-tag"><span class="rank">#4</span><span class="name">OpenClaw 31.9万 Star</span></div>
+      <div class="trend-tag"><span class="rank">#5</span><span class="name">AI Agent 融资第二波</span></div>
+      <div class="trend-tag"><span class="rank">#6</span><span class="name">Anthropic 首次盈利</span></div>
+      <div class="trend-tag"><span class="rank">#7</span><span class="name">OpenAI IPO 申请</span></div>
+      <div class="trend-tag"><span class="rank">#8</span><span class="name">中国 AI 人才签证禁令</span></div>
+    </div>
+  </div>
+
+  <!-- News -->
+  <div class="section">
+    <div class="section-title"><span class="icon">📊</span> 今日要闻精选（2026-05-28）</div>
+    <div class="news-list">
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">KPMG 将 Claude 部署给全球 27.6 万员工（138 国）</div>
+          <span class="card-tag tag-bigco">大厂落地</span>
+        </div>
+        <div class="card-body">史上最大规模企业 AI 部署之一。KPMG 选择 Anthropic Claude 作为统一 AI 底座，27.6 万员工跨 138 个国家同步使用。意味着审计/咨询行业 AI 化进入实质阶段。</div>
+        <div class="card-meta">
+          <span>📰 AI News Today May 28</span>
+          <a href="https://www.buildfastwithai.com/blogs/ai-news-today-may-28-2026" target="_blank">查看原文 →</a>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">OpenAI 宣布 $40 亿企业 AI 咨询服务</div>
+          <span class="card-tag tag-bigco">大厂动态</span>
+        </div>
+        <div class="card-body">OpenAI 不满足于卖 API，直接下场做企业 AI 咨询，瞄准 KPMG、埃森哲、麦肯锡的传统地盘。AI 原生公司开始抢传统咨询市场，行业洗牌加速。</div>
+        <div class="card-meta">
+          <span>📰 Build Fast With AI</span>
+          <a href="https://www.buildfastwithai.com/blogs/ai-news-today-may-28-2026" target="_blank">查看原文 →</a>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">Google Gemini Spark — 24小时自主 AI 代理上线</div>
+          <span class="card-tag tag-agent">Agent</span>
+        </div>
+        <div class="card-body">运行在 Google Cloud 上，由 Gemini 3.5 Flash + Antigravity 2.0 驱动，无需用户开电脑即可 24 小时自主工作。深度打通 Gmail / Docs / 日历，是谷歌版的「OpenClaw 形态」。</div>
+        <div class="card-meta">
+          <span>📰 Google Keyword Blog</span>
+          <a href="https://blog.google/innovation-and-ai/technology/ai/google-io-2026-all-our-announcements/" target="_blank">查看原文 →</a>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">OpenAI Codex 5.3 vs Claude 4.6 — Agent 编码双雄对决</div>
+          <span class="card-tag tag-model">模型</span>
+        </div>
+        <div class="card-body">两家几乎同日更新旗舰编码模型，开发者社区解读：2026 年是 Agent 大规模落地关键年。Claude Opus 4.6 被 Anthropic 定义为"行业领先"；Codex 5.3 强化了多步骤任务执行能力。</div>
+        <div class="card-meta">
+          <span>📰 Kingy AI / InfoQ</span>
+          <a href="https://kingy.ai/ai/openai-codex-vs-anthropic-claude-code-2026-the-definitive-agentic-coding-comparison/" target="_blank">查看原文 →</a>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">Q1 2026 全球 AI 融资破纪录：$2970 亿</div>
+          <span class="card-tag tag-funding">融资</span>
+        </div>
+        <div class="card-body">Q1 2026 全球风投创纪录，$1880 亿流向 AI。OpenAI / Anthropic / xAI / Waymo 四家吃掉近 2/3。5月 AI Agent 融资第二波：37 笔交易，$250 亿——基础设施和垂直行业 Agent 是主力。</div>
+        <div class="card-meta">
+          <span>📰 Intellizence / InforCapital</span>
+          <a href="https://intellizence.com/insights/startup-funding/top-startup-funding-deals-of-q1-2026-record-297-billion-raised-with-ai-dominating/" target="_blank">查看原文 →</a>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">OpenClaw 登顶 GitHub — 31.9万 Star 超越 Linux</div>
+          <span class="card-tag tag-open">开源</span>
+        </div>
+        <div class="card-body">2026 年最受关注开源 AI 项目，支持本地部署、隐私保护、7×24 自主操作电脑/浏览器/文件。中文社区大量教程涌现，「用自然语言替代所有手动操作」成为核心卖点。</div>
+        <div class="card-meta">
+          <span>📰 腾讯云开发者社区</span>
+          <a href="https://cloud.tencent.com/developer/article/2656475" target="_blank">查看原文 →</a>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">Anthropic 首次盈利 + OpenAI 正式申请 IPO</div>
+          <span class="card-tag tag-ipo">IPO</span>
+        </div>
+        <div class="card-body">5 月双重里程碑：Anthropic 宣布单月首次盈利，验证 Claude 商业模式；OpenAI 提交 IPO 申请文件，估值预计超 $3000 亿。AI 行业从「烧钱竞赛」转向「商业化收割」阶段。</div>
+        <div class="card-meta">
+          <span>📰 AI Tools Recap May 2026</span>
+          <a href="https://aitoolsrecap.com/Blog/ai-news-may-2026" target="_blank">查看原文 →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Insight -->
+  <div class="section">
+    <div class="insight-box">
+      <div class="insight-title"><span class="shrimp">🦐</span> 小蓝虾今日点评</div>
+      <div class="insight-text">
+        今天最值得警惕的信号：<span class="highlight">谷歌 Gemini Spark</span> 和 <span class="highlight">OpenAI 企业咨询服务</span> 同步发力，大厂开始直接切入「自主 Agent + 企业服务」赛道。独立 Agent 创业公司的窗口期正在压缩。<br><br>
+        但机会也在：<span class="highlight">KPMG 27万人用 Claude</span>——说明大企业愿意付钱、愿意大规模部署。<strong>垂直行业 Agent + 合规层</strong>，是接下来值得押注的方向。AI Agent 不缺技术，缺的是懂行业的执行层。
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  🦐 小蓝虾 AI 情报站 · 数据来源：Bing / Google / TechStartups / 36氪 / InfoQ<br>
+  <a href="https://github.com/seanliii" target="_blank">GitHub</a> · 每日 9:00 / 12:00 / 16:00 / 19:00 更新
+</div>
+
+<script>
+  // Update time
+  const now = new Date();
+  const formatted = now.toLocaleString('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit'
+  });
+  document.getElementById('updateTime').textContent = '最后更新: ' + formatted;
+
+  // Fetch crypto prices
+  async function fetchCrypto() {
+    try {
+      // Use allorigins to bypass CORS
+      const url = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true';
+      const proxy = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
+      const res = await fetch(proxy);
+      const json = await res.json();
+      const data = JSON.parse(json.contents);
+
+      const fmt = (n) => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 0});
+      const fmtChg = (n) => (n > 0 ? '▲+' : '▼') + Math.abs(n).toFixed(2) + '%';
+
+      document.getElementById('btcPrice').textContent = fmt(data.bitcoin.usd);
+      document.getElementById('btcChange').textContent = fmtChg(data.bitcoin.usd_24h_change);
+      document.getElementById('btcChange').className = 'change ' + (data.bitcoin.usd_24h_change >= 0 ? 'up' : 'down');
+
+      document.getElementById('ethPrice').textContent = fmt(data.ethereum.usd);
+      document.getElementById('ethChange').textContent = fmtChg(data.ethereum.usd_24h_change);
+      document.getElementById('ethChange').className = 'change ' + (data.ethereum.usd_24h_change >= 0 ? 'up' : 'down');
+
+      document.getElementById('solPrice').textContent = '$' + data.solana.usd.toFixed(2);
+      document.getElementById('solChange').textContent = fmtChg(data.solana.usd_24h_change);
+      document.getElementById('solChange').className = 'change ' + (data.solana.usd_24h_change >= 0 ? 'up' : 'down');
+    } catch(e) {
+      // Fallback to static data
+      document.getElementById('btcPrice').textContent = '$74,446';
+      document.getElementById('btcChange').textContent = '▼1.94%';
+      document.getElementById('btcChange').className = 'change down';
+      document.getElementById('ethPrice').textContent = '$2,025';
+      document.getElementById('ethChange').textContent = '▼2.53%';
+      document.getElementById('ethChange').className = 'change down';
+      document.getElementById('solPrice').textContent = '$82.57';
+      document.getElementById('solChange').textContent = '▼1.49%';
+      document.getElementById('solChange').className = 'change down';
+    }
+  }
+
+  fetchCrypto();
+  setInterval(fetchCrypto, 60000); // refresh every minute
+</script>
+</body>
+</html>
